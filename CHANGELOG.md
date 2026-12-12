@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Paging does not lift a limit on the whole search. OpenLDAP applies its size limits (`size.hard`, `size.prtotal`) to the total of a paged search for a bind other than the rootdn, so a list longer than that limit still ends in `sizeLimitExceeded`. The call returns that error, never the entries read so far as a shorter list. Raise the limit on the server.
 
+### Dependencies
+
+- `golang.org/x/text` v0.45.0 ([#295](https://github.com/lufox-digital/simple-ldap-go/pull/295)).
+
 ## [v1.19.0] - 2026-12-12
 
 ### Changed
