@@ -60,6 +60,15 @@ func finishAfterContext(ctx context.Context, done <-chan searchOutcome, stop con
 	}
 }
 
+// boundedSearch returns the search function the *Context finders pass to
+// searchWithRanges and searchPagedWithRanges: one search on c that ends when
+// ctx ends.
+func boundedSearch(ctx context.Context, c *ldap.Conn) searchFunc {
+	return func(req *ldap.SearchRequest) (*ldap.SearchResult, error) {
+		return searchWithContext(ctx, c, req)
+	}
+}
+
 // searchWithContext runs one search that ends when ctx ends, not when the
 // server decides to answer.
 //

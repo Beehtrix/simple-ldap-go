@@ -491,9 +491,7 @@ func (l *LDAP) FindUserBySAMAccountNameContext(ctx context.Context, sAMAccountNa
 		slog.String("filter", filter),
 		slog.String("base_dn", l.config.BaseDN))
 
-	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
-		return searchWithContext(ctx, c, r)
-	}
+	search := boundedSearch(ctx, c)
 
 	r, err := l.searchWithRanges(ctx, "FindUserBySAMAccountName", search, &ldap.SearchRequest{
 		BaseDN:       l.config.BaseDN,
@@ -793,9 +791,7 @@ func (l *LDAP) FindUserByMailContext(ctx context.Context, mail string) (user *Us
 		slog.String("filter", filter),
 		slog.String("base_dn", l.config.BaseDN))
 
-	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
-		return searchWithContext(ctx, c, r)
-	}
+	search := boundedSearch(ctx, c)
 
 	r, err := l.searchWithRanges(ctx, "FindUserByMail", search, &ldap.SearchRequest{
 		BaseDN:       l.config.BaseDN,
@@ -925,9 +921,7 @@ func (l *LDAP) FindUsersContext(ctx context.Context) (users []User, err error) {
 		slog.String("filter", filter),
 		slog.String("base_dn", l.config.BaseDN))
 
-	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
-		return searchWithContext(ctx, c, r)
-	}
+	search := boundedSearch(ctx, c)
 
 	r, err := l.searchPagedWithRanges(ctx, "FindUsers", c, search, &ldap.SearchRequest{
 		BaseDN:       l.config.BaseDN,

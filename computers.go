@@ -186,9 +186,7 @@ func (l *LDAP) FindComputerByDNContext(ctx context.Context, dn string) (computer
 		slog.String("filter", filter),
 		slog.String("dn", dn))
 
-	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
-		return searchWithContext(ctx, c, r)
-	}
+	search := boundedSearch(ctx, c)
 
 	r, err := l.searchWithRanges(ctx, "FindComputerByDN", search, &ldap.SearchRequest{
 		BaseDN:       dn,
@@ -323,9 +321,7 @@ func (l *LDAP) FindComputerBySAMAccountNameContext(ctx context.Context, sAMAccou
 		slog.String("filter", filter),
 		slog.String("base_dn", l.config.BaseDN))
 
-	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
-		return searchWithContext(ctx, c, r)
-	}
+	search := boundedSearch(ctx, c)
 
 	r, err := l.searchWithRanges(ctx, "FindComputerBySAMAccountName", search, &ldap.SearchRequest{
 		BaseDN:       l.config.BaseDN,
@@ -442,9 +438,7 @@ func (l *LDAP) FindComputersContext(ctx context.Context) (computers []Computer, 
 		slog.String("filter", filter),
 		slog.String("base_dn", l.config.BaseDN))
 
-	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
-		return searchWithContext(ctx, c, r)
-	}
+	search := boundedSearch(ctx, c)
 
 	r, err := l.searchPagedWithRanges(ctx, "FindComputers", c, search, &ldap.SearchRequest{
 		BaseDN:       l.config.BaseDN,

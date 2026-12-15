@@ -53,9 +53,7 @@ func (l *LDAP) findByDNContext(ctx context.Context, dn string, params dnSearchPa
 	default:
 	}
 
-	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
-		return searchWithContext(ctx, c, r)
-	}
+	search := boundedSearch(ctx, c)
 
 	r, err := l.searchWithRanges(ctx, params.operation, search, &ldap.SearchRequest{
 		BaseDN:       dn,
