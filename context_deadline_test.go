@@ -221,3 +221,23 @@ func TestSearchWithContext_ClosedConnectionIsAnError(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "connection closed")
 }
+
+// The grace timer can fire just as a complete answer arrives. When it does,
+// the collected page and its paging cookie still come back with ctx.Err(), so
+// a paged search can abandon the cursor the server left open (#286 review).
+func TestFinishAfterContextTimerKeepsTheCollectedPage(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	done := make(chan searchOutcome, 1)
+	page := &ldap.SearchResult{Entries: []*ldap.Entry{{DN: "CN=one,DC=example,DC=com"}}}
+	go func() {
+		time.Sleep(2 * searchResponseGrace)
+		done <- searchOutcome{result: page}
+	}()
+
+	got, err := finishAfterContext(ctx, done, func() {})
+	assert.True(t, errors.Is(err, context.Canceled), "want context.Canceled, got %v", err)
+	assert.Same(t, page, got)
+}

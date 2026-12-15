@@ -56,7 +56,7 @@ func finishAfterContext(ctx context.Context, done <-chan searchOutcome, stop con
 		if out.err != nil {
 			return nil, out.err
 		}
-		return nil, ctx.Err()
+		return out.result, ctx.Err()
 	}
 }
 
