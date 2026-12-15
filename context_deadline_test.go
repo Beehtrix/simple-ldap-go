@@ -3,7 +3,6 @@ package ldap
 import (
 	"context"
 	"errors"
-	"strings"
 	"testing"
 	"time"
 
@@ -43,7 +42,7 @@ func assertDeadlineError(t *testing.T, err error) {
 	t.Helper()
 	require.Error(t, err)
 	assert.True(t,
-		errors.Is(err, context.DeadlineExceeded) || strings.Contains(err.Error(), context.DeadlineExceeded.Error()),
+		errors.Is(err, context.DeadlineExceeded) || errors.Is(err, ErrContextDeadlineExceeded),
 		"want a context deadline error, got %v", err)
 }
 

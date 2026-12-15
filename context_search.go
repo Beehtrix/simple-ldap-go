@@ -11,7 +11,7 @@ import (
 // searchResponseGrace is how long a response already on its way may take to
 // arrive after ctx ends. A paged search needs the cookie of that response to
 // abandon the search on the server instead of leaving its cursor open.
-const searchResponseGrace = 50 * time.Millisecond
+var searchResponseGrace = 50 * time.Millisecond
 
 type searchOutcome struct {
 	result *ldap.SearchResult
@@ -88,13 +88,21 @@ func boundedSearch(ctx context.Context, c *ldap.Conn) searchFunc {
 // referral carries no entry, so it is collected into Referrals and the caller
 // sees the same result Conn.Search would have returned.
 //
+// The DN finders and the Active Directory lookup in FindUserBySAMAccountName
+// wrap the error as ErrContextDeadlineExceeded through WrapLDAPError; the other
+// finders return the context error unwrapped. Callers should check for both.
+//
 // It is used by the DN searches (FindUserByDN, FindGroupByDN), the object
 // searches (FindComputerByDN, FindUserBySAMAccountName,
 // FindComputerBySAMAccountName, FindUserByMail) and the list searches
 // (FindGroups, FindUsers, FindComputers). searchWithRanges and
 // searchPagedWithRanges take it too, so the Active Directory range follow-ups
-// and the paged-search abandon request are bounded as well. The other
-// operations that take a ctx still call Conn.Search; issue #286 tracks them.
+// are bounded by the caller's context. The paged-search abandon request keeps
+// its own abandonTimeout bound: searchBounded shares searchWithContext so it
+// keeps referrals and reports a closing connection, but its wait is not the
+// caller's deadline. A cancellation while a page is in flight sends an abandon
+// only when the page arrives within searchResponseGrace. The other operations
+// that take a ctx still call Conn.Search; issue #286 tracks them.
 func searchWithContext(ctx context.Context, c *ldap.Conn, req *ldap.SearchRequest) (*ldap.SearchResult, error) {
 	// A closing connection answers nothing: SearchAsync's goroutine returns
 	// without a message, so Next is false and Err is nil, which a caller would
