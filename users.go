@@ -491,7 +491,11 @@ func (l *LDAP) FindUserBySAMAccountNameContext(ctx context.Context, sAMAccountNa
 		slog.String("filter", filter),
 		slog.String("base_dn", l.config.BaseDN))
 
-	r, err := l.searchWithRanges(ctx, "FindUserBySAMAccountName", c, &ldap.SearchRequest{
+	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
+		return searchWithContext(ctx, c, r)
+	}
+
+	r, err := l.searchWithRanges(ctx, "FindUserBySAMAccountName", search, &ldap.SearchRequest{
 		BaseDN:       l.config.BaseDN,
 		Scope:        ldap.ScopeWholeSubtree,
 		DerefAliases: ldap.NeverDerefAliases,
@@ -521,7 +525,7 @@ func (l *LDAP) FindUserBySAMAccountNameContext(ctx context.Context, sAMAccountNa
 		// Performance optimization: Use direct string concatenation instead of fmt.Sprintf
 		escapedUID := ldap.EscapeFilter(sAMAccountName)
 		filter = "(&(|(objectClass=inetOrgPerson)(objectClass=person))(uid=" + escapedUID + "))"
-		r, err = l.searchWithRanges(ctx, "FindUserBySAMAccountName", c, &ldap.SearchRequest{
+		r, err = l.searchWithRanges(ctx, "FindUserBySAMAccountName", search, &ldap.SearchRequest{
 			BaseDN:       l.config.BaseDN,
 			Scope:        ldap.ScopeWholeSubtree,
 			DerefAliases: ldap.NeverDerefAliases,
@@ -789,7 +793,11 @@ func (l *LDAP) FindUserByMailContext(ctx context.Context, mail string) (user *Us
 		slog.String("filter", filter),
 		slog.String("base_dn", l.config.BaseDN))
 
-	r, err := l.searchWithRanges(ctx, "FindUserByMail", c, &ldap.SearchRequest{
+	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
+		return searchWithContext(ctx, c, r)
+	}
+
+	r, err := l.searchWithRanges(ctx, "FindUserByMail", search, &ldap.SearchRequest{
 		BaseDN:       l.config.BaseDN,
 		Scope:        ldap.ScopeWholeSubtree,
 		DerefAliases: ldap.NeverDerefAliases,
@@ -917,7 +925,11 @@ func (l *LDAP) FindUsersContext(ctx context.Context) (users []User, err error) {
 		slog.String("filter", filter),
 		slog.String("base_dn", l.config.BaseDN))
 
-	r, err := l.searchPagedWithRanges(ctx, "FindUsers", c, &ldap.SearchRequest{
+	search := func(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
+		return searchWithContext(ctx, c, r)
+	}
+
+	r, err := l.searchPagedWithRanges(ctx, "FindUsers", c, search, &ldap.SearchRequest{
 		BaseDN:       l.config.BaseDN,
 		Scope:        ldap.ScopeWholeSubtree,
 		DerefAliases: ldap.NeverDerefAliases,
